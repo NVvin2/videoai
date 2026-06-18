@@ -287,3 +287,4 @@ research/                  RFCs (engine adapter / template metadata / agent skil
 ## Built by
 
 [nexu-io](https://github.com/nexu-io) — the team behind [Open Design](https://github.com/nexu-io/open-design). Join the [Discord](https://github.com/nexu-io/open-design#community) · follow [@nexudotio](https://x.com/nexudotio).
+# video-ai

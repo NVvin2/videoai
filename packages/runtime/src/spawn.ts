@@ -76,6 +76,7 @@ export function spawnAgent(opts: SpawnOptions): SpawnHandle {
     cwd: context.cwd,
     env,
     stdio: ['pipe', 'pipe', 'pipe'],
+    shell: process.platform === 'win32',
   });
 
   if (def.promptViaStdin && child.stdin) {

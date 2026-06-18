@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
-import { accessSync, constants } from 'node:fs';
+import fs, { accessSync, constants } from 'node:fs';
+import path from 'node:path';
 import { promisify } from 'node:util';
 import { AGENT_DEFS } from './registry.js';
 import type { AgentDef, DetectedAgent } from './types.js';
@@ -7,6 +8,19 @@ import type { AgentDef, DetectedAgent } from './types.js';
 const exec = promisify(execFile);
 
 async function which(bin: string): Promise<string | null> {
+  if (process.platform === 'win32') {
+    const pathext = (process.env.PATHEXT || '.EXE;.CMD;.BAT;.COM').split(';');
+    const paths = (process.env.PATH || '').split(path.delimiter);
+    for (const p of paths) {
+      for (const ext of pathext) {
+        const fullPath = path.join(p, `${bin}${ext}`);
+        try {
+          if (fs.existsSync(fullPath)) return fullPath;
+        } catch {}
+      }
+    }
+    return null;
+  }
   try {
     const { stdout } = await exec('which', [bin], { timeout: 2000 });
     return stdout.trim() || null;
@@ -43,7 +57,8 @@ export async function resolveBin(def: AgentDef): Promise<string | null> {
 
 async function probeVersion(bin: string, args: string[]): Promise<string | null> {
   try {
-    const { stdout } = await exec(bin, args, { timeout: 5000 });
+    const options = process.platform === 'win32' ? { shell: true, timeout: 5000 } : { timeout: 5000 };
+    const { stdout } = await exec(bin, args, options);
     return stdout.trim().split('\n')[0] ?? null;
   } catch {
     return null;

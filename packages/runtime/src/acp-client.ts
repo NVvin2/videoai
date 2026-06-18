@@ -47,6 +47,7 @@ export async function runAcpAgent(opts: RunAcpOptions): Promise<{ exitCode: numb
     cwd,
     env: { ...process.env, ...(opts.env ?? {}) },
     stdio: ['pipe', 'pipe', 'pipe'],
+    shell: process.platform === 'win32',
   });
 
   if (!child.stdin || !child.stdout) {
